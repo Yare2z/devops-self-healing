@@ -1,0 +1,21 @@
+[Unit]
+Description=Stock API health monitor (DevOps 07)
+Wants=docker.service
+After=docker.service
+
+[Service]
+Type=simple
+User=jenkins
+SupplementaryGroups=docker
+StateDirectory=heal07
+WorkingDirectory=/var/lib/heal07
+ExecStart=/usr/bin/python3 -Bu /opt/heal07/monitor.py
+Restart=on-failure
+RestartSec=5
+NoNewPrivileges=true
+ProtectSystem=strict
+ProtectHome=true
+PrivateTmp=true
+
+[Install]
+WantedBy=multi-user.target
