@@ -14,7 +14,10 @@ pipeline {
             steps {
                 sh 'mkdir -p evidence && git rev-parse HEAD > evidence/commit.txt'
                 sh 'cat evidence/commit.txt'
-                script { currentBuild.description = params.MODE }
+                script {
+                    env.SCENARIO = params.MODE ?: 'SETUP'
+                    currentBuild.description = env.SCENARIO
+                }
             }
         }
         stage('Tests') {
@@ -26,14 +29,14 @@ pipeline {
             }
         }
         stage('Image') {
-            when { expression { params.MODE == 'SETUP' } }
-            steps { sh 'docker build -t stock07:lab .' }
+            when { expression { env.SCENARIO == 'SETUP' } }
+            steps { sh 'docker build --provenance=false -t stock07:lab .' }
         }
         stage('Scenario') {
             steps {
                 sh '''#!/bin/bash
                     set -euo pipefail
-                    python3 -u lab.py "$MODE" 2>&1 | tee evidence/run.txt
+                    python3 -u lab.py "$SCENARIO" 2>&1 | tee evidence/run.txt
                 '''
             }
         }
